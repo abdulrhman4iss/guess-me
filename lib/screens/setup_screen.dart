@@ -5,6 +5,7 @@ import '../data/categories.dart';
 import '../models/game_settings.dart';
 import '../models/player.dart';
 import '../services/settings_service.dart';
+import '../widgets/glass.dart';
 import 'game_screen.dart';
 
 /// أوضاع اللعب: القيم المخزّنة في [GameSettings.mode].
@@ -181,13 +182,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(title: const Text('إعداد اللعبة')),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: dark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        ),
+      body: GlassBackground(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
@@ -316,10 +313,10 @@ class _SetupScreenState extends State<SetupScreen> {
                               : null,
                           icon: const Icon(Icons.remove_circle_outline),
                         ),
-                        Container(
+                        GlassCard(
+                          gold: true,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
-                          decoration: AppTheme.glassGold(context),
                           child: Text(
                             '$_rounds جولات',
                             style: Theme.of(context)
@@ -434,10 +431,8 @@ class _GlassSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassCard(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: AppTheme.glass(context),
       child: child,
     );
   }

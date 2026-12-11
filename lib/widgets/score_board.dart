@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/player.dart';
+import 'glass.dart';
 
 /// لوحة النقاط الزجاجية.
 ///
@@ -67,12 +68,10 @@ class _TeamTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teamColor = Color(team.colorValue);
-    return Container(
+    return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: highlighted
-          ? AppTheme.glassGold(context)
-          : AppTheme.glass(context),
+      gold: highlighted,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -128,11 +127,10 @@ class _PlayerChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassCard(
+      radius: 999,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: highlighted
-          ? AppTheme.glassGold(context, radius: 999)
-          : AppTheme.glass(context, radius: 999),
+      gold: highlighted,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

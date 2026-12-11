@@ -5,6 +5,7 @@ import '../models/game_settings.dart';
 import '../models/player.dart';
 import '../models/round_result.dart';
 import '../services/game_service.dart';
+import '../widgets/glass.dart';
 import 'game_screen.dart';
 
 /// شاشة النتائج: نتائج كل جولة، ترتيب اللاعبين/الفريقين،
@@ -29,7 +30,6 @@ class ResultsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final teamMode = settings.teamMode && teams.length >= 2;
 
     // الترتيب.
@@ -63,10 +63,7 @@ class ResultsScreen extends StatelessWidget {
         title: const Text('النتائج'),
         automaticallyImplyLeading: false,
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: dark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        ),
+      body: GlassBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
@@ -79,9 +76,9 @@ class ResultsScreen extends StatelessWidget {
                 scale: scale,
                 child: child,
               ),
-              child: Container(
+              child: GlassCard(
+                gold: true,
                 padding: const EdgeInsets.all(22),
-                decoration: AppTheme.glassGold(context),
                 child: Column(
                   children: [
                     const Icon(
@@ -112,49 +109,41 @@ class ResultsScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text('الترتيب', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            Container(
-              decoration: AppTheme.glass(context),
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                children: [
-                  if (teamMode)
-                    for (var i = 0; i < rankedTeams.length; i++)
-                      _RankRow(
-                        rank: i + 1,
-                        name: rankedTeams[i].name,
-                        value: '${rankedTeams[i].score} نقطة',
-                        color: Color(rankedTeams[i].colorValue),
-                      )
-                  else
-                    for (var i = 0; i < rankedPlayers.length; i++)
-                      _RankRow(
-                        rank: i + 1,
-                        name: rankedPlayers[i].name,
-                        value:
-                            '${playerCorrect[rankedPlayers[i].name] ?? 0} إجابة صحيحة',
-                        color: AppTheme.gold,
-                      ),
-                ],
-              ),
+            Column(
+              children: [
+                if (teamMode)
+                  for (var i = 0; i < rankedTeams.length; i++)
+                    _RankRow(
+                      rank: i + 1,
+                      name: rankedTeams[i].name,
+                      value: '${rankedTeams[i].score} نقطة',
+                      color: Color(rankedTeams[i].colorValue),
+                    )
+                else
+                  for (var i = 0; i < rankedPlayers.length; i++)
+                    _RankRow(
+                      rank: i + 1,
+                      name: rankedPlayers[i].name,
+                      value:
+                          '${playerCorrect[rankedPlayers[i].name] ?? 0} إجابة صحيحة',
+                      color: AppTheme.gold,
+                    ),
+              ],
             ),
             const SizedBox(height: 20),
             Text('نتائج الجولات',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            Container(
-              decoration: AppTheme.glass(context),
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                children: [
-                  for (var i = 0; i < results.length; i++)
-                    _RoundRow(
-                      roundNumber: i + 1,
-                      result: results[i],
-                      points: results[i].points,
-                      teamName: _teamNameOf(results[i].teamId),
-                    ),
-                ],
-              ),
+            Column(
+              children: [
+                for (var i = 0; i < results.length; i++)
+                  _RoundRow(
+                    roundNumber: i + 1,
+                    result: results[i],
+                    points: results[i].points,
+                    teamName: _teamNameOf(results[i].teamId),
+                  ),
+              ],
             ),
             const SizedBox(height: 28),
             ElevatedButton.icon(
@@ -223,8 +212,10 @@ class _RankRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           Container(
@@ -287,8 +278,10 @@ class _RoundRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           Container(

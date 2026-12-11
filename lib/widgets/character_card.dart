@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/character.dart';
+import 'glass.dart';
 
 /// بطاقة الشخصية الكبيرة الواضحة.
 ///
@@ -23,9 +24,9 @@ class CharacterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
+    return GlassCard(
       width: double.infinity,
-      decoration: AppTheme.glassGold(context),
+      gold: true,
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,

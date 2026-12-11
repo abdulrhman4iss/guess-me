@@ -11,6 +11,7 @@ import '../models/round_result.dart';
 import '../services/game_service.dart';
 import '../services/tilt_service.dart';
 import '../widgets/character_card.dart';
+import '../widgets/glass.dart';
 import '../widgets/score_board.dart';
 import '../widgets/timer_bar.dart';
 import 'results_screen.dart';
@@ -274,7 +275,6 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text('الجولة $_round من ${widget.settings.rounds}'),
@@ -290,10 +290,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: dark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        ),
+      body: GlassBackground(
         child: _deck.isEmpty
             ? _buildEmptyDeck(context)
             : Stack(
@@ -317,11 +314,10 @@ class _GameScreenState extends State<GameScreen> {
                             hidden: _hideTimer,
                           ),
                           const SizedBox(height: 14),
-                          Container(
+                          GlassCard(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 10),
-                            decoration: AppTheme.glass(context),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -498,10 +494,10 @@ class _GameScreenState extends State<GameScreen> {
       alignment: Alignment.center,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Container(
+        child: GlassCard(
           width: double.infinity,
+          gold: true,
           padding: const EdgeInsets.all(24),
-          decoration: AppTheme.glassGold(context),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

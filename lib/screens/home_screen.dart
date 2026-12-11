@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 import '../models/game_settings.dart';
 import '../services/settings_service.dart';
+import '../widgets/glass.dart';
 import 'setup_screen.dart';
 
 /// الشاشة الرئيسية: الشعار، أزرار اللعب والإعدادات وكيف تلعب، و© issa.
@@ -18,14 +19,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient:
-              dark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        ),
+      body: GlassBackground(
         child: SafeArea(
           child: Column(
             children: [
