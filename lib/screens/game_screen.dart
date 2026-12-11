@@ -44,7 +44,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   final GameService _gameService = GameService();
   final TiltService _tiltService = TiltService();
-  StreamSubscription<String>? _tiltSub;
+  StreamSubscription<TiltAction>? _tiltSub;
 
   late List<Team> _teams;
   late List<Character> _deck;
