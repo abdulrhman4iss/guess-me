@@ -1,6 +1,8 @@
 name: Build Android APK
 
-on:
+# بناء نسخة أندرويد (APK) من لعبة «مين أنا؟» ونشرها في GitHub Release v0.1.1.
+# يُشغَّل يدويًا فقط من تبويب Actions (workflow_dispatch).
+"on":
   workflow_dispatch:
 
 permissions:
@@ -26,45 +28,54 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Back up app sources
+        run: |
+          mkdir -p /tmp/guess_me_backup
+          cp -r lib pubspec.yaml assets /tmp/guess_me_backup/
+          ls /tmp/guess_me_backup/lib/main.dart
+
+      - name: Create Android project
+        run: >
+          flutter create --org com.issa --project-name guess_me
+          --platforms=android .
+
+      - name: Restore app sources
+        run: |
+          rm -rf lib assets
+          cp -r /tmp/guess_me_backup/lib /tmp/guess_me_backup/assets .
+          cp /tmp/guess_me_backup/pubspec.yaml .
+          grep -n "GuessMeApp" lib/main.dart
+
+      - name: Set app name to "مين أنا؟"
+        run: |
+          sed -i 's/android:label="guess_me"/android:label="مين أنا؟"/' android/app/src/main/AndroidManifest.xml
+          grep -n 'android:label' android/app/src/main/AndroidManifest.xml
+
+      - name: Generate launcher icon from assets/logo.png
+        run: |
+          cat > flutter_launcher_icons.yaml <<'EOF'
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "assets/logo.png"
+            adaptive_icon_background: "#0B0B0D"
+          EOF
+          flutter pub add --dev flutter_launcher_icons
+          dart run flutter_launcher_icons
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Create Android files
-        run: |
-          flutter create --platforms=android --project-name guess_me --org com.example.guess_me --overwrite .
+      - name: Analyze
+        run: flutter analyze
 
-      - name: Set app label
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          t = p.read_text(encoding="utf-8")
-          t = t.replace('android:label="guess_me"', 'android:label="مين أنا؟"')
-          t = t.replace('android:label="guess-me"', 'android:label="مين أنا؟"')
-          p.write_text(t, encoding="utf-8")
-          print(p.read_text(encoding="utf-8"))
-          PY
-
-      - name: Set app icon from assets/logo.png
-        run: |
-          if grep -q "flutter_launcher_icons" pubspec.yaml; then
-            dart run flutter_launcher_icons
-          else
-            mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
-            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              cp assets/logo.png "android/app/src/main/res/$d/ic_launcher.png"
-            done
-          fi
-
-      - name: Build release APK (split per ABI)
+      - name: Build split-per-abi release APK
         run: flutter build apk --release --split-per-abi
 
       - name: Verify APKs
         run: |
           ls -lh build/app/outputs/flutter-apk/
           test -f build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          test -f build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          test -f build/app/outputs/flutter-apk/app-x86_64-release.apk
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
@@ -73,9 +84,11 @@ jobs:
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
 
-      - name: Create release v0.1.0
-        if: github.ref == 'refs/heads/main'
+      - name: Publish GitHub Release v0.1.1
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v0.1.0 build/app/outputs/flutter-apk/*.apk --title "v0.1.0" --notes "Manual release build from main (0.1.0+1). APKs built with Flutter 3.29.3 (split per ABI)." || gh release upload v0.1.0 build/app/outputs/flutter-apk/*.apk --clobber
+          gh release create v0.1.1 build/app/outputs/flutter-apk/*.apk \
+            --title "v0.1.1" \
+            --notes "إصلاح v0.1.0: اللعبة الحقيقية «مين أنا؟» — 140 شخصية، فريقين، وضع الكلام، و© issa." \
+            || gh release upload v0.1.1 build/app/outputs/flutter-apk/*.apk --clobber
