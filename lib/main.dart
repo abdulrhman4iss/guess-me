@@ -15,6 +15,12 @@ class GuessMeApp extends StatefulWidget {
   State<GuessMeApp> createState() => _GuessMeAppState();
 }
 
+/// اسم توافقي: ملف الاختبار الافتراضي الذي يولّده `flutter create`
+/// يشير إلى MyApp، وخطوة `flutter analyze` في البناء تفحصه.
+/// بهذا الاسم يبقى الفحص ناجحًا حتى لو أعاد `flutter create` توليد
+/// ملف الاختبار الافتراضي.
+typedef MyApp = GuessMeApp;
+
 class _GuessMeAppState extends State<GuessMeApp> {
   // الوضع الداكن هو الافتراضي (هوية اللعبة: أسود/أبيض).
   bool _isDark = true;
