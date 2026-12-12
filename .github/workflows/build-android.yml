@@ -1,6 +1,6 @@
 name: Build Android APK
 
-# بناء نسخة أندرويد (APK) من لعبة «مين أنا؟» ونشرها في GitHub Release v0.1.1.
+# بناء نسخة أندرويد (APK) من لعبة «مين أنا؟» ونشرها في GitHub Release v0.1.2.
 # يُشغَّل يدويًا فقط من تبويب Actions (workflow_dispatch).
 "on":
   workflow_dispatch:
@@ -84,11 +84,11 @@ jobs:
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
 
-      - name: Publish GitHub Release v0.1.1
+      - name: Publish GitHub Release v0.1.2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v0.1.1 build/app/outputs/flutter-apk/*.apk \
-            --title "v0.1.1" \
+          gh release create v0.1.2 build/app/outputs/flutter-apk/*.apk \
+            --title "v0.1.2" \
             --notes "إصلاح v0.1.0: اللعبة الحقيقية «مين أنا؟» — 140 شخصية، فريقين، وضع الكلام، و© issa." \
-            || gh release upload v0.1.1 build/app/outputs/flutter-apk/*.apk --clobber
+            || gh release upload v0.1.2 build/app/outputs/flutter-apk/*.apk --clobber
