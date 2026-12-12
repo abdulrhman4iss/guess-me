@@ -132,12 +132,12 @@ class _SetupScreenState extends State<SetupScreen> {
     final teams = <Team>[];
     if (_teamMode) {
       teams.addAll([
-        Team(
+        const Team(
             id: 'a',
             name: 'الفريق أ',
             colorValue: 0xFFD9A441,
             score: 0),
-        Team(
+        const Team(
             id: 'b',
             name: 'الفريق ب',
             colorValue: 0xFFF97316,
@@ -190,7 +190,7 @@ class _SetupScreenState extends State<SetupScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
-                  _SectionTitle(
+                  const _SectionTitle(
                       icon: Icons.group_outlined, title: 'اللاعبون'),
                   _GlassSection(
                     child: Column(
@@ -268,7 +268,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         setState(() => _teamMode = value),
                   ),
                   const SizedBox(height: 12),
-                  _SectionTitle(
+                  const _SectionTitle(
                       icon: Icons.style_outlined, title: 'وضع اللعب'),
                   _GlassSection(
                     child: SegmentedButton<String>(
@@ -284,7 +284,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _SectionTitle(
+                  const _SectionTitle(
                       icon: Icons.timer_outlined, title: 'مدة الجولة'),
                   _GlassSection(
                     child: Wrap(
@@ -300,7 +300,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _SectionTitle(
+                  const _SectionTitle(
                       icon: Icons.repeat_outlined, title: 'عدد الجولات'),
                   _GlassSection(
                     child: Row(

@@ -452,7 +452,7 @@ class _GameScreenState extends State<GameScreen> {
   /// غطاء العدّ التنازلي قبل كل جولة.
   Widget _buildCountdownOverlay() {
     return Container(
-      color: Colors.black.withOpacity(0.82),
+      color: Colors.black.withValues(alpha: 0.82),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -490,7 +490,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _buildRoundEndOverlay() {
     final isLast = _round >= widget.settings.rounds;
     return Container(
-      color: Colors.black.withOpacity(0.82),
+      color: Colors.black.withValues(alpha: 0.82),
       alignment: Alignment.center,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),

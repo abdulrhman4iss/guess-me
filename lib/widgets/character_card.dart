@@ -37,10 +37,10 @@ class CharacterCard extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: AppTheme.orange.withOpacity(0.18),
+                color: AppTheme.orange.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                    color: AppTheme.orange.withOpacity(0.5)),
+                    color: AppTheme.orange.withValues(alpha: 0.5)),
               ),
               child: Text(
                 styleLabel!,
@@ -126,7 +126,7 @@ class _HintRow extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: revealed
-                  ? AppTheme.gold.withOpacity(0.18)
+                  ? AppTheme.gold.withValues(alpha: 0.18)
                   : (dark ? Colors.white10 : Colors.black12),
               borderRadius: BorderRadius.circular(12),
             ),

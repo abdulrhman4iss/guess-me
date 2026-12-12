@@ -43,13 +43,13 @@ class AppTheme {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
       color: dark
-          ? Colors.white.withOpacity(0.07)
-          : Colors.white.withOpacity(0.75),
+          ? Colors.white.withValues(alpha: 0.07)
+          : Colors.white.withValues(alpha: 0.75),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: dark ? lineDark : lineLight),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(dark ? 0.35 : 0.08),
+          color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
           blurRadius: 18,
           offset: const Offset(0, 8),
         ),
@@ -62,12 +62,12 @@ class AppTheme {
       {double radius = radius}) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
-      color: gold.withOpacity(dark ? 0.14 : 0.12),
+      color: gold.withValues(alpha: dark ? 0.14 : 0.12),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: gold.withOpacity(0.45)),
+      border: Border.all(color: gold.withValues(alpha: 0.45)),
       boxShadow: [
         BoxShadow(
-          color: gold.withOpacity(0.12),
+          color: gold.withValues(alpha: 0.12),
           blurRadius: 20,
           offset: const Offset(0, 8),
         ),
@@ -162,7 +162,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withOpacity(0.07),
+        fillColor: Colors.white.withValues(alpha: 0.07),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: lineDark),

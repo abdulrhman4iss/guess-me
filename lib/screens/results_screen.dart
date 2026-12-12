@@ -289,7 +289,7 @@ class _RoundRow extends StatelessWidget {
             height: 32,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppTheme.gold.withOpacity(0.18),
+              color: AppTheme.gold.withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
             child: Text(

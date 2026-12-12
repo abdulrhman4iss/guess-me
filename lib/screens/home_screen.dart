@@ -312,8 +312,8 @@ class _MenuButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           backgroundColor: dark
-              ? Colors.white.withOpacity(0.06)
-              : Colors.white.withOpacity(0.7),
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.white.withValues(alpha: 0.7),
         ),
         child: child,
       ),

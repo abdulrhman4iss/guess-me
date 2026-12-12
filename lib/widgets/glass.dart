@@ -33,20 +33,20 @@ class GlassCard extends StatelessWidget {
     // لمعة علوية لامعة تتدرج للأسفل — شفافية عالية، بلا طبقة بيضاء معتمة.
     final List<Color> fill = gold
         ? [
-            AppTheme.gold.withOpacity(dark ? 0.20 : 0.22),
-            AppTheme.gold.withOpacity(dark ? 0.08 : 0.10),
-            AppTheme.gold.withOpacity(dark ? 0.12 : 0.14),
+            AppTheme.gold.withValues(alpha: dark ? 0.20 : 0.22),
+            AppTheme.gold.withValues(alpha: dark ? 0.08 : 0.10),
+            AppTheme.gold.withValues(alpha: dark ? 0.12 : 0.14),
           ]
         : dark
             ? [
-                Colors.white.withOpacity(0.18),
-                Colors.white.withOpacity(0.06),
-                Colors.white.withOpacity(0.10),
+                Colors.white.withValues(alpha: 0.18),
+                Colors.white.withValues(alpha: 0.06),
+                Colors.white.withValues(alpha: 0.10),
               ]
             : [
-                Colors.white.withOpacity(0.90),
-                Colors.white.withOpacity(0.60),
-                Colors.white.withOpacity(0.75),
+                Colors.white.withValues(alpha: 0.90),
+                Colors.white.withValues(alpha: 0.60),
+                Colors.white.withValues(alpha: 0.75),
               ];
     return Container(
       margin: margin,
@@ -68,17 +68,17 @@ class GlassCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(
                 color: gold
-                    ? AppTheme.gold.withOpacity(0.50)
+                    ? AppTheme.gold.withValues(alpha: 0.50)
                     : dark
-                        ? Colors.white.withOpacity(0.30)
-                        : Colors.white.withOpacity(0.90),
+                        ? Colors.white.withValues(alpha: 0.30)
+                        : Colors.white.withValues(alpha: 0.90),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
                   color: gold
-                      ? AppTheme.gold.withOpacity(0.12)
-                      : Colors.black.withOpacity(dark ? 0.25 : 0.08),
+                      ? AppTheme.gold.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: dark ? 0.25 : 0.08),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -125,8 +125,8 @@ class GlassBackground extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.white.withOpacity(dark ? 0.05 : 0.30),
-                  Colors.white.withOpacity(0.0),
+                  Colors.white.withValues(alpha: dark ? 0.05 : 0.30),
+                  Colors.white.withValues(alpha: 0.0),
                 ],
               ),
             ),
@@ -143,8 +143,8 @@ class GlassBackground extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppTheme.gold.withOpacity(dark ? 0.16 : 0.12),
-                  AppTheme.gold.withOpacity(0.0),
+                  AppTheme.gold.withValues(alpha: dark ? 0.16 : 0.12),
+                  AppTheme.gold.withValues(alpha: 0.0),
                 ],
               ),
             ),
@@ -161,8 +161,8 @@ class GlassBackground extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppTheme.orange.withOpacity(dark ? 0.12 : 0.10),
-                  AppTheme.orange.withOpacity(0.0),
+                  AppTheme.orange.withValues(alpha: dark ? 0.12 : 0.10),
+                  AppTheme.orange.withValues(alpha: 0.0),
                 ],
               ),
             ),

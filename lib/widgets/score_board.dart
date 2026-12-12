@@ -145,7 +145,7 @@ class _PlayerChip extends StatelessWidget {
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: AppTheme.gold.withOpacity(0.2),
+              color: AppTheme.gold.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
