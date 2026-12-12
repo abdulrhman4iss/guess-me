@@ -4,6 +4,8 @@ import '../app/theme.dart';
 import '../data/categories.dart';
 import '../models/game_settings.dart';
 import '../models/player.dart';
+import '../services/custom_characters_service.dart';
+import '../services/game_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/glass.dart';
 import '../widgets/issa_logo.dart';
@@ -140,12 +142,12 @@ class _SetupScreenState extends State<SetupScreen> {
         const Team(
             id: 'a',
             name: 'الفريق أ',
-            colorValue: 0xFFD9A441,
+            colorValue: 0xFFD9A94A,
             score: 0),
         const Team(
             id: 'b',
             name: 'الفريق ب',
-            colorValue: 0xFFF97316,
+            colorValue: 0xFFE08A4C,
             score: 0),
       ]);
     }
@@ -168,6 +170,24 @@ class _SetupScreenState extends State<SetupScreen> {
       sounds: _sounds,
       vibration: _vibration,
     );
+    // الشخصيات المتاحة: الأصلية (بدون المحذوفة) + المضافة من اللاعبين.
+    final pool = await CustomCharactersService().loadAllCharacters();
+    final available = GameService().filterCharacters(
+      categories: settings.categories,
+      mode: settings.mode,
+      source: pool,
+    );
+    if (!mounted) return;
+    if (available.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'لا توجد شخصيات في التصنيفات المختارة — اختر تصنيفات أخرى أو أضف شخصيات من شاشة «الشخصيات»'),
+        ),
+      );
+      return;
+    }
+
     await _settingsService.saveSettings(settings);
     await _settingsService.savePlayerNames(names);
 
@@ -178,6 +198,7 @@ class _SetupScreenState extends State<SetupScreen> {
           players: players,
           teams: teams,
           settings: settings,
+          charactersPool: pool,
         ),
       ),
     );

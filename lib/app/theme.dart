@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
 /// الثيم الاحترافي للعبة «مين أنا؟»
-/// أسود / أبيض زجاجي مع لمسات ذهبية وبرتقالية خفيفة.
+/// أسود / أبيض زجاجي مع لمسات ذهبية هادئة واحترافية.
 class AppTheme {
   AppTheme._();
 
-  // الألوان الأساسية: ذهبي وبرتقالي نابضان
-  static const Color gold = Color(0xFFE8B33C);
-  static const Color goldLight = Color(0xFFFFD166);
-  static const Color goldDeep = Color(0xFF9A6B12);
-  static const Color orange = Color(0xFFFF7A1A);
-  static const Color orangeSoft = Color(0xFFFF9A3D);
+  // الألوان الأساسية: ذهبي وبرتقالي هادئان (تشبع أقل، مظهر راقٍ)
+  static const Color gold = Color(0xFFD9A94A);
+  static const Color goldLight = Color(0xFFE8C87E);
+  static const Color goldDeep = Color(0xFF96700F);
+  static const Color orange = Color(0xFFE08A4C);
+  static const Color orangeSoft = Color(0xFFE8A56B);
 
   // ألوان الإجابة
-  static const Color success = Color(0xFF22C55E);
-  static const Color successDeep = Color(0xFF15803D);
-  static const Color danger = Color(0xFFEF4444);
-  static const Color dangerDeep = Color(0xFFB91C1C);
+  static const Color success = Color(0xFF3FA46A);
+  static const Color successDeep = Color(0xFF2E7D52);
+  static const Color danger = Color(0xFFD95D5D);
+  static const Color dangerDeep = Color(0xFFB23A3A);
 
   // الداكن: كحلي عميق يقترب من الأسود
   static const Color ink = Color(0xFF05070F);
@@ -42,17 +42,17 @@ class AppTheme {
           ? Colors.white70
           : Colors.black54;
 
-  static const double radius = 22.0;
+  static const double radius = 20.0;
 
   /// تدرّج خلفية الوضع الداكن.
   static const LinearGradient darkBackground = LinearGradient(
     begin: Alignment.topRight,
     end: Alignment.bottomLeft,
     colors: [
-      Color(0xFF16235C),
+      Color(0xFF141C3A),
       Color(0xFF0A1024),
       ink,
-      Color(0xFF2A1A05),
+      Color(0xFF1E1608),
     ],
     stops: [0.0, 0.38, 0.72, 1.0],
   );
@@ -63,9 +63,9 @@ class AppTheme {
     end: Alignment.bottomLeft,
     colors: [
       Color(0xFFFFFFFF),
-      Color(0xFFFFF6E0),
+      Color(0xFFFBF3E2),
       paper,
-      Color(0xFFFFE3AE),
+      Color(0xFFF3E2BC),
     ],
     stops: [0.0, 0.38, 0.72, 1.0],
   );
@@ -81,9 +81,9 @@ class AppTheme {
       border: Border.all(color: dark ? lineDark : lineLight),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
-          blurRadius: 18,
-          offset: const Offset(0, 8),
+          color: Colors.black.withValues(alpha: dark ? 0.25 : 0.06),
+          blurRadius: 10,
+          offset: const Offset(0, 5),
         ),
       ],
     );
@@ -100,9 +100,9 @@ class AppTheme {
           color: (dark ? goldLight : goldDeep).withValues(alpha: 0.55)),
       boxShadow: [
         BoxShadow(
-          color: gold.withValues(alpha: 0.12),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
+          color: gold.withValues(alpha: 0.08),
+          blurRadius: 10,
+          offset: const Offset(0, 5),
         ),
       ],
     );
@@ -157,14 +157,14 @@ class AppTheme {
           foregroundColor: ink,
           side: BorderSide(
               color: goldLight.withValues(alpha: 0.85), width: 1.2),
-          shadowColor: gold.withValues(alpha: 0.55),
+          shadowColor: gold.withValues(alpha: 0.30),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          elevation: 6,
+          elevation: 2,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -289,17 +289,17 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFC98F1B),
+          backgroundColor: const Color(0xFFBE8F33),
           foregroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFFFE1A3), width: 1.2),
-          shadowColor: gold.withValues(alpha: 0.65),
+          side: const BorderSide(color: Color(0xFFF0D9A8), width: 1.2),
+          shadowColor: gold.withValues(alpha: 0.35),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          elevation: 6,
+          elevation: 2,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

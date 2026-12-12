@@ -1,15 +1,13 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 
-/// زجاج كامل فريد: هوية اللعبة البصرية في كل الشاشات.
+/// بطاقة زجاجية خفيفة: تعبئة شفافة متدرجة + حدود ناعمة + لمعة علوية.
 ///
-/// لمعة زجاجية لامعة من الأعلى، حدود مضيئة، ظلال عميقة تعطي
-/// إحساس الطفو فوق الخلفية، وشفافية عالية — مع blur خفيف جدًا
-/// (sigma 6 فقط) حتى يبقى النص والمحتوى حادًا وواضحًا تمامًا:
-/// زجاج نقي ولامع، وليس ضبابًا ثقيلًا أبدًا.
+/// بدون BackdropFilter عمدًا: الـ blur على كل بطاقة كان يثقل الرسم
+/// ويبطئ التمرير على الهواتف المتوسطة. المظهر الزجاجي يبقى كاملًا
+/// (شفافية، لمعة، حدود مضيئة) لكن بتكلفة رسم بسيطة جدًا،
+/// فتبقى الحركة سلسة 60 إطارًا.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -27,112 +25,89 @@ class GlassCard extends StatelessWidget {
   final double radius;
   final double? width;
 
-  /// بطاقة ذهبية (للبطاقات المميّزة مثل بطاقة الشخصية والفائز).
+  /// بطاقة ذهبية هادئة (للبطاقات المميّزة مثل بطاقة الشخصية والفائز).
   final bool gold;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    // تعبئة زجاجية متدرجة: لمعة علوية قوية تذوب للأسفل.
+    // تعبئة زجاجية هادئة: لمعة علوية خفيفة تذوب للأسفل.
     final List<Color> fill = gold
         ? [
-            AppTheme.gold.withValues(alpha: dark ? 0.30 : 0.34),
-            AppTheme.gold.withValues(alpha: dark ? 0.10 : 0.14),
-            AppTheme.orange.withValues(alpha: dark ? 0.16 : 0.18),
+            AppTheme.gold.withValues(alpha: dark ? 0.20 : 0.22),
+            AppTheme.gold.withValues(alpha: dark ? 0.08 : 0.10),
           ]
         : dark
             ? [
-                Colors.white.withValues(alpha: 0.22),
-                Colors.white.withValues(alpha: 0.07),
-                Colors.white.withValues(alpha: 0.12),
+                Colors.white.withValues(alpha: 0.13),
+                Colors.white.withValues(alpha: 0.05),
               ]
             : [
-                Colors.white.withValues(alpha: 0.95),
-                Colors.white.withValues(alpha: 0.62),
-                AppTheme.gold.withValues(alpha: 0.14),
+                Colors.white.withValues(alpha: 0.88),
+                Colors.white.withValues(alpha: 0.60),
               ];
     return Container(
       margin: margin,
       width: width,
       decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: fill,
+        ),
         borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: gold
+              ? (dark ? AppTheme.goldLight : AppTheme.goldDeep)
+                  .withValues(alpha: 0.55)
+              : dark
+                  ? Colors.white.withValues(alpha: 0.28)
+                  : Colors.white.withValues(alpha: 0.90),
+          width: 1.2,
+        ),
         boxShadow: [
-          // ظل عميق: البطاقة تطفو فوق الخلفية.
+          // ظل واحد خفيف فقط — أرخص بكثير من الظلال العميقة المتعددة.
           BoxShadow(
-            color: gold
-                ? AppTheme.gold.withValues(alpha: dark ? 0.30 : 0.28)
-                : Colors.black.withValues(alpha: dark ? 0.45 : 0.14),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-          // توهج خفيف ملاصق للحدود.
-          BoxShadow(
-            color: (dark ? Colors.white : AppTheme.gold)
-                .withValues(alpha: dark ? 0.08 : 0.18),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: dark ? 0.28 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          // blur خفيف جدًا فقط (sigma 6) — النص يبقى حادًا.
-          filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: fill,
-                stops: const [0.0, 0.45, 1.0],
-              ),
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(
-                color: gold
-                    ? (dark ? AppTheme.goldLight : AppTheme.goldDeep)
-                        .withValues(alpha: 0.75)
-                    : dark
-                        ? Colors.white.withValues(alpha: 0.42)
-                        : Colors.white.withValues(alpha: 0.95),
-                width: 1.4,
-              ),
-            ),
-            child: Stack(
-              children: [
-                // لمعة زجاجية قطرية من الزاوية العلوية.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.center,
-                          colors: [
-                            Colors.white
-                                .withValues(alpha: dark ? 0.20 : 0.55),
-                            Colors.white.withValues(alpha: 0.0),
-                          ],
-                          stops: const [0.0, 0.55],
-                        ),
-                      ),
+        child: Stack(
+          children: [
+            // لمعة زجاجية قطرية خفيفة من الزاوية العلوية.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.center,
+                      colors: [
+                        Colors.white.withValues(alpha: dark ? 0.10 : 0.35),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.0, 0.55],
                     ),
                   ),
                 ),
-                Padding(padding: padding, child: child),
-              ],
+              ),
             ),
-          ),
+            Padding(padding: padding, child: child),
+          ],
         ),
       ),
     );
   }
 }
 
-/// خلفية زجاجية لكل الصفحات: تدرّج غني + كرات توهج ذهبية
-/// وبرتقالية وكحلية ناعمة في الزوايا + خط لمعة قطري خفيف،
-/// حتى يظهر الزجاج فوقها بعمق في الوضعين الداكن والفاتح.
-/// كل التوهجات بعيدة عن منطقة النص فلا تغطي المحتوى.
+/// خلفية هادئة لكل الصفحات: تدرّج ناعم + توهجان خفيفان في الزوايا.
+///
+/// الخلفية داخل RepaintBoundary حتى لا تُعاد رسمها مع تحديثات
+/// المحتوى (المؤقت، الوميض، التمرير).
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child});
 
@@ -165,60 +140,38 @@ class GlassBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Container(
-          decoration: BoxDecoration(
-            gradient: dark
-                ? AppTheme.darkBackground
-                : AppTheme.lightBackground,
-          ),
-        ),
-        // كرة ذهبية — الزاوية العلوية.
-        Positioned(
-          top: -130,
-          right: -110,
-          child: _orb(
-            size: 340,
-            color: AppTheme.gold,
-            alpha: dark ? 0.34 : 0.30,
-          ),
-        ),
-        // كرة برتقالية — الزاوية السفلية.
-        Positioned(
-          bottom: -140,
-          left: -120,
-          child: _orb(
-            size: 360,
-            color: AppTheme.orange,
-            alpha: dark ? 0.26 : 0.22,
-          ),
-        ),
-        // كرة كحلية/ذهبية فاتحة — منتصف الجانب، تعطي عمقًا للزجاج.
-        Positioned(
-          top: 260,
-          left: -170,
-          child: _orb(
-            size: 320,
-            color: dark ? const Color(0xFF3B5BFF) : const Color(0xFFFFC46B),
-            alpha: dark ? 0.22 : 0.26,
-          ),
-        ),
-        // لمعة قطرية خفيفة تعبر الخلفية.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [
-                    Colors.white.withValues(alpha: dark ? 0.07 : 0.35),
-                    Colors.white.withValues(alpha: 0.0),
-                    Colors.white.withValues(alpha: dark ? 0.04 : 0.18),
-                  ],
-                  stops: const [0.0, 0.45, 1.0],
+        RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: dark
+                      ? AppTheme.darkBackground
+                      : AppTheme.lightBackground,
                 ),
               ),
-            ),
+              // توهج ذهبي هادئ — الزاوية العلوية.
+              Positioned(
+                top: -110,
+                right: -90,
+                child: _orb(
+                  size: 260,
+                  color: AppTheme.gold,
+                  alpha: dark ? 0.20 : 0.18,
+                ),
+              ),
+              // توهج دافئ خفيف — الزاوية السفلية.
+              Positioned(
+                bottom: -120,
+                left: -100,
+                child: _orb(
+                  size: 280,
+                  color: AppTheme.orange,
+                  alpha: dark ? 0.14 : 0.12,
+                ),
+              ),
+            ],
           ),
         ),
         child,

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -6,24 +7,31 @@ import '../app/theme.dart';
 
 /// شعار issa الأسود/الأبيض مدمج داخل الكود (بدون ملف خارجي).
 /// في الوضع الداكن تظهر النسخة البيضاء، وفي الفاتح النسخة السوداء.
+///
+/// البايتات تُفك مرة واحدة فقط وتُخزّن، حتى لا يتكرر فك base64
+/// مع كل إعادة بناء للواجهة (كان يبطئ الحركة).
 class IssaLogo extends StatelessWidget {
   const IssaLogo({super.key, this.isDark = true, this.height = 34});
 
   final bool isDark;
   final double height;
 
+  static final Uint8List _whiteBytes = base64Decode(_issaLogoWhite);
+  static final Uint8List _blackBytes = base64Decode(_issaLogoBlack);
+
   @override
   Widget build(BuildContext context) {
     return Image.memory(
-      base64Decode(isDark ? _issaLogoWhite : _issaLogoBlack),
+      isDark ? _whiteBytes : _blackBytes,
       height: height,
       fit: BoxFit.contain,
+      gaplessPlayback: true,
       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
     );
   }
 }
 
-/// شعار issa داخل إطار دائري زجاجي بحلقة ذهبية (شارة دائرية).
+/// شعار issa داخل إطار دائري زجاجي بحلقة ذهبية هادئة (شارة دائرية).
 /// ينعكس مع الثيم: أبيض على الداكن وأسود على الفاتح.
 class CircularIssaLogo extends StatelessWidget {
   const CircularIssaLogo({super.key, this.isDark = true, this.size = 92});
@@ -46,24 +54,24 @@ class CircularIssaLogo extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  Colors.white.withValues(alpha: 0.16),
-                  Colors.white.withValues(alpha: 0.04),
+                  Colors.white.withValues(alpha: 0.12),
+                  Colors.white.withValues(alpha: 0.03),
                 ]
               : [
-                  Colors.white.withValues(alpha: 0.95),
-                  AppTheme.gold.withValues(alpha: 0.18),
+                  Colors.white.withValues(alpha: 0.92),
+                  AppTheme.gold.withValues(alpha: 0.12),
                 ],
         ),
         border: Border.all(
           color: (isDark ? AppTheme.goldLight : AppTheme.goldDeep)
-              .withValues(alpha: 0.85),
-          width: size >= 60 ? 2.2 : 1.6,
+              .withValues(alpha: 0.70),
+          width: size >= 60 ? 2.0 : 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.gold.withValues(alpha: isDark ? 0.35 : 0.30),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: AppTheme.gold.withValues(alpha: isDark ? 0.20 : 0.16),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),

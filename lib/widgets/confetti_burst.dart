@@ -53,7 +53,7 @@ class _ConfettiBurstState extends State<ConfettiBurst>
   void initState() {
     super.initState();
     final random = math.Random(widget.seed * 7919 + 13);
-    _particles = List<_Particle>.generate(28, (index) {
+    _particles = List<_Particle>.generate(20, (index) {
       return _Particle(
         emoji: _emojis[index % _emojis.length],
         angle: random.nextDouble() * math.pi * 2,

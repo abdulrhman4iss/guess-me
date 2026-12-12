@@ -5,6 +5,7 @@ import '../models/game_settings.dart';
 import '../services/settings_service.dart';
 import '../widgets/glass.dart';
 import '../widgets/issa_logo.dart';
+import 'characters_screen.dart';
 import 'setup_screen.dart';
 
 /// الشاشة الرئيسية: الشعار، أزرار اللعب والإعدادات وكيف تلعب، و© issa.
@@ -57,6 +58,8 @@ class HomeScreen extends StatelessWidget {
                       Image.asset(
                         'assets/logo.png',
                         height: 190,
+                        // فك الصورة بحجم العرض فقط: أخف وأسرع.
+                        cacheHeight: 380,
                         errorBuilder: (_, __, ___) => const Icon(
                           Icons.help_outline,
                           size: 120,
@@ -87,6 +90,18 @@ class HomeScreen extends StatelessWidget {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const SetupScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _MenuButton(
+                        label: 'الشخصيات',
+                        icon: Icons.people_outline,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const CharactersScreen(),
                             ),
                           );
                         },

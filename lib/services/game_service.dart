@@ -53,16 +53,18 @@ class GameService {
   List<Character> filterCharacters({
     Set<String> categories = const <String>{},
     String mode = GameModes.talk,
+    List<Character>? source,
   }) {
+    // المصدر الافتراضي هو الشخصيات الأصلية، ويمكن تمرير قائمة
+    // تشمل الشخصيات المضافة وبدون الأصلية المحذوفة.
+    final List<Character> all = source ?? characters;
     List<Character> pool;
     if (mode == GameModes.random) {
-      pool = List<Character>.of(characters);
+      pool = List<Character>.of(all);
     } else if (categories.isEmpty) {
-      pool = List<Character>.of(characters);
+      pool = List<Character>.of(all);
     } else {
-      pool = characters
-          .where((c) => categories.contains(c.category))
-          .toList();
+      pool = all.where((c) => categories.contains(c.category)).toList();
     }
     if (mode == GameModes.talk) {
       pool = pool.where((c) => c.category != 'شخصيات صعبة').toList();
@@ -77,10 +79,12 @@ class GameService {
     Set<String> categories = const <String>{},
     String mode = GameModes.talk,
     Set<String> excludeIds = const <String>{},
+    List<Character>? source,
   }) {
     final List<Character> pool = filterCharacters(
       categories: categories,
       mode: mode,
+      source: source,
     );
     List<Character> deck = pool
         .where((c) => !excludeIds.contains(c.id))

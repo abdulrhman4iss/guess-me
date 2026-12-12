@@ -34,11 +34,16 @@ class GameScreen extends StatefulWidget {
     required this.players,
     required this.teams,
     required this.settings,
+    this.charactersPool,
   });
 
   final List<Player> players;
   final List<Team> teams;
   final GameSettings settings;
+
+  /// كل الشخصيات المتاحة (الأصلية بدون المحذوفة + المضافة).
+  /// إن لم تُمرَّر تُستخدم الشخصيات الأصلية فقط.
+  final List<Character>? charactersPool;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -62,6 +67,12 @@ class _GameScreenState extends State<GameScreen> {
 
   int _round = 1;
   int _remaining = 0;
+
+  /// المؤقت معزول في ValueNotifier حتى لا تُعاد بناء الشاشة كاملة
+  /// كل ثانية — يُحدَّث شريط المؤقت فقط، وبطاقة الشخصية عند تغيّر
+  /// مستوى التلميحات فقط. هذا سر السلاسة أثناء اللعب.
+  final ValueNotifier<int> _remainingNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<int> _hintsNotifier = ValueNotifier<int>(0);
   int _correct = 0;
   int _skipped = 0;
   int _lastPoints = 0;
@@ -83,10 +94,12 @@ class _GameScreenState extends State<GameScreen> {
     super.initState();
     _teams = widget.teams;
     _remaining = widget.settings.roundSeconds;
+    _remainingNotifier.value = _remaining;
     _deck = _gameService.shuffleCharacters(
       _gameService.filterCharacters(
         categories: widget.settings.categories,
         mode: widget.settings.mode,
+        source: widget.charactersPool,
       ),
     );
     _tiltSub = _tiltService.tiltStream.listen(_onTiltEvent);
@@ -101,6 +114,8 @@ class _GameScreenState extends State<GameScreen> {
     _flashTimer?.cancel();
     _tiltSub?.cancel();
     _tiltService.stop();
+    _remainingNotifier.dispose();
+    _hintsNotifier.dispose();
     super.dispose();
   }
 
@@ -122,6 +137,8 @@ class _GameScreenState extends State<GameScreen> {
     _correct = 0;
     _skipped = 0;
     _remaining = widget.settings.roundSeconds;
+    _remainingNotifier.value = _remaining;
+    _hintsNotifier.value = 0;
     _countdown = 3;
     _nextCharacter();
     // تنبيه أولًا: من اللاعب التالي؟ العدّ التنازلي لا يبدأ
@@ -161,6 +178,7 @@ class _GameScreenState extends State<GameScreen> {
         categories: widget.settings.categories,
         mode: widget.settings.mode,
         excludeIds: _playedIds,
+        source: widget.charactersPool,
       );
       _deckIndex = 0;
     }
@@ -193,7 +211,12 @@ class _GameScreenState extends State<GameScreen> {
         _endRound();
         return;
       }
-      setState(() => _remaining--);
+      _remaining--;
+      _remainingNotifier.value = _remaining;
+      final hints = _revealedHints;
+      if (_hintsNotifier.value != hints) {
+        _hintsNotifier.value = hints;
+      }
       // العدّاد الصوتي: تنبيه في آخر 5 ثوانٍ (يعمل حتى مع إخفاء الشريط).
       if (widget.settings.sounds && _remaining <= 5 && _remaining > 0) {
         SystemSound.play(SystemSoundType.alert);
@@ -360,10 +383,13 @@ class _GameScreenState extends State<GameScreen> {
                             playerScores: _playerCorrect,
                           ),
                           const SizedBox(height: 12),
-                          TimerBar(
-                            remainingSeconds: _remaining,
-                            totalSeconds: widget.settings.roundSeconds,
-                            hidden: _hideTimer,
+                          ValueListenableBuilder<int>(
+                            valueListenable: _remainingNotifier,
+                            builder: (context, remaining, _) => TimerBar(
+                              remainingSeconds: remaining,
+                              totalSeconds: widget.settings.roundSeconds,
+                              hidden: _hideTimer,
+                            ),
                           ),
                           const SizedBox(height: 14),
                           GlassCard(
@@ -395,10 +421,14 @@ class _GameScreenState extends State<GameScreen> {
                             child: SingleChildScrollView(
                               child: _current == null
                                   ? const SizedBox.shrink()
-                                  : CharacterCard(
-                                      character: _current!,
-                                      revealedHints: _revealedHints,
-                                      styleLabel: _styleLabel,
+                                  : ValueListenableBuilder<int>(
+                                      valueListenable: _hintsNotifier,
+                                      builder: (context, hints, _) =>
+                                          CharacterCard(
+                                        character: _current!,
+                                        revealedHints: hints,
+                                        styleLabel: _styleLabel,
+                                      ),
                                     ),
                             ),
                           ),
@@ -492,9 +522,11 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                   if (_showConfetti && _phase == _Phase.playing)
-                    ConfettiBurst(
-                        key: ValueKey<int>(_confettiSeed),
-                        seed: _confettiSeed),
+                    RepaintBoundary(
+                      child: ConfettiBurst(
+                          key: ValueKey<int>(_confettiSeed),
+                          seed: _confettiSeed),
+                    ),
                   if (_phase == _Phase.ready) _buildReadyOverlay(),
                   if (_phase == _Phase.countdown) _buildCountdownOverlay(),
                   if (_phase == _Phase.paused) _buildPausedOverlay(),
