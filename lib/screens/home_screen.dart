@@ -112,7 +112,7 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       '© issa',
                       style: TextStyle(
                         color: AppTheme.gold,
