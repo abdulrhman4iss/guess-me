@@ -150,7 +150,7 @@ class _PlayerChip extends StatelessWidget {
             ),
             child: Text(
               '$score',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppTheme.accent(context),
                 fontWeight: FontWeight.w800,
               ),

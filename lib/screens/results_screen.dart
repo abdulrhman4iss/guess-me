@@ -91,7 +91,7 @@ class ResultsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(22),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.emoji_events,
                       size: 64,
                       color: AppTheme.accent(context),
@@ -304,7 +304,7 @@ class _RoundRow extends StatelessWidget {
             ),
             child: Text(
               '$roundNumber',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppTheme.accent(context),
                 fontWeight: FontWeight.w900,
               ),

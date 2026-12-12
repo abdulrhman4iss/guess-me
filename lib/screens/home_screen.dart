@@ -107,8 +107,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 18, top: 8),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 18, top: 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
