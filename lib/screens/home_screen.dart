@@ -4,6 +4,7 @@ import '../app/theme.dart';
 import '../models/game_settings.dart';
 import '../services/settings_service.dart';
 import '../widgets/glass.dart';
+import '../widgets/issa_logo.dart';
 import 'setup_screen.dart';
 
 /// الشاشة الرئيسية: الشعار، أزرار اللعب والإعدادات وكيف تلعب، و© issa.
@@ -96,16 +97,23 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 18, top: 8),
-                child: Text(
-                  '© issa',
-                  style: TextStyle(
-                    color: AppTheme.gold,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 18, top: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IssaLogo(isDark: isDark, height: 34),
+                    const SizedBox(height: 4),
+                    const Text(
+                      '© issa',
+                      style: TextStyle(
+                        color: AppTheme.gold,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
