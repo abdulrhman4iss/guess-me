@@ -1,7 +1,7 @@
 name: guess_me
 description: "لعبة مين أنا؟ — لعبة تخمين الشخصيات مع الأصدقاء والعائلة بالإمالة أو الكلام."
 publish_to: "none"
-version: 0.1.1+2
+version: 0.1.2+3
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   sensors_plus: ^6.0.0
   shared_preferences: ^2.2.0
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_lints: ^4.0.0

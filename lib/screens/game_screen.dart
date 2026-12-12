@@ -9,14 +9,16 @@ import '../models/game_settings.dart';
 import '../models/player.dart';
 import '../models/round_result.dart';
 import '../services/game_service.dart';
+import '../services/sound_service.dart';
 import '../services/tilt_service.dart';
 import '../widgets/character_card.dart';
+import '../widgets/confetti_burst.dart';
 import '../widgets/glass.dart';
 import '../widgets/score_board.dart';
 import '../widgets/timer_bar.dart';
 import 'results_screen.dart';
 
-enum _Phase { countdown, playing, roundEnd }
+enum _Phase { ready, countdown, playing, paused, roundEnd }
 
 /// شاشة اللعب.
 ///
@@ -53,7 +55,7 @@ class _GameScreenState extends State<GameScreen> {
   Character? _current;
   Player? _guesser;
 
-  _Phase _phase = _Phase.countdown;
+  _Phase _phase = _Phase.ready;
   int _countdown = 3;
   Timer? _countdownTimer;
   Timer? _roundTimer;
@@ -64,6 +66,12 @@ class _GameScreenState extends State<GameScreen> {
   int _skipped = 0;
   int _lastPoints = 0;
   bool _hideTimer = false;
+
+  /// وميض أخضر/أحمر لحظي عند الإجابة، وانفجار نجوم عند الصح.
+  Color? _flashColor;
+  Timer? _flashTimer;
+  int _confettiSeed = 0;
+  bool _showConfetti = false;
 
   final Set<String> _playedIds = <String>{};
   final List<String> _playedNames = <String>[];
@@ -90,6 +98,7 @@ class _GameScreenState extends State<GameScreen> {
   void dispose() {
     _countdownTimer?.cancel();
     _roundTimer?.cancel();
+    _flashTimer?.cancel();
     _tiltSub?.cancel();
     _tiltService.stop();
     super.dispose();
@@ -115,8 +124,14 @@ class _GameScreenState extends State<GameScreen> {
     _remaining = widget.settings.roundSeconds;
     _countdown = 3;
     _nextCharacter();
-    setState(() => _phase = _Phase.countdown);
+    // تنبيه أولًا: من اللاعب التالي؟ العدّ التنازلي لا يبدأ
+    // إلا بعد ضغط «جاهز، ابدأ».
+    setState(() => _phase = _Phase.ready);
+  }
 
+  void _onReadyPressed() {
+    if (_phase != _Phase.ready) return;
+    setState(() => _phase = _Phase.countdown);
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
@@ -186,6 +201,18 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  void _pauseRound() {
+    if (_phase != _Phase.playing) return;
+    _roundTimer?.cancel();
+    setState(() => _phase = _Phase.paused);
+  }
+
+  void _resumeRound() {
+    if (_phase != _Phase.paused) return;
+    setState(() => _phase = _Phase.playing);
+    _startTimer();
+  }
+
   void _endRound() {
     _roundTimer?.cancel();
     final result = RoundResult(
@@ -230,26 +257,42 @@ class _GameScreenState extends State<GameScreen> {
 
   // ---------- الإجابات ----------
 
+  void _flash(Color color) {
+    _flashTimer?.cancel();
+    setState(() => _flashColor = color);
+    _flashTimer = Timer(const Duration(milliseconds: 380), () {
+      if (mounted) setState(() => _flashColor = null);
+    });
+  }
+
   void _onCorrect() {
     if (_phase != _Phase.playing || _current == null) return;
-    if (widget.settings.sounds) {
-      SystemSound.play(SystemSoundType.click);
-    }
-    if (widget.settings.vibration) HapticFeedback.mediumImpact();
+    if (widget.settings.sounds) unawaited(SoundService.playCorrect());
+    if (widget.settings.vibration) HapticFeedback.heavyImpact();
+    _flash(AppTheme.success);
     setState(() {
       _correct++;
+      _confettiSeed++;
+      _showConfetti = true;
       _nextCharacter();
     });
   }
 
   void _onSkip() {
     if (_phase != _Phase.playing || _current == null) return;
-    if (widget.settings.sounds) {
-      SystemSound.play(SystemSoundType.click);
+    if (widget.settings.sounds) unawaited(SoundService.playWrong());
+    if (widget.settings.vibration) {
+      HapticFeedback.mediumImpact();
+      unawaited(Future<void>.delayed(const Duration(milliseconds: 140), () {
+        if (mounted && widget.settings.vibration) {
+          HapticFeedback.mediumImpact();
+        }
+      }));
     }
-    if (widget.settings.vibration) HapticFeedback.lightImpact();
+    _flash(AppTheme.danger);
     setState(() {
       _skipped++;
+      _showConfetti = false;
       _nextCharacter();
     });
   }
@@ -280,12 +323,21 @@ class _GameScreenState extends State<GameScreen> {
         title: Text('الجولة $_round من ${widget.settings.rounds}'),
         automaticallyImplyLeading: false,
         actions: [
+          if (_phase == _Phase.playing)
+            IconButton(
+              tooltip: 'إيقاف مؤقت',
+              onPressed: _pauseRound,
+              icon: Icon(Icons.pause_circle_outline,
+                  color: AppTheme.accent(context)),
+            ),
           IconButton(
             tooltip: _hideTimer ? 'إظهار المؤقت' : 'إخفاء المؤقت',
             onPressed: () => setState(() => _hideTimer = !_hideTimer),
             icon: Icon(
-              _hideTimer ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: AppTheme.goldLight,
+              _hideTimer
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              color: AppTheme.accent(context),
             ),
           ),
         ],
@@ -321,8 +373,9 @@ class _GameScreenState extends State<GameScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.person,
-                                    size: 22, color: AppTheme.goldLight),
+                                Icon(Icons.person,
+                                    size: 22,
+                                    color: AppTheme.accent(context)),
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
@@ -356,7 +409,13 @@ class _GameScreenState extends State<GameScreen> {
                                 child: SizedBox(
                                   height: 74,
                                   child: ElevatedButton.icon(
-                                    onPressed: _onCorrect,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppTheme.successDeep,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    onPressed: _phase == _Phase.playing
+                                        ? _onCorrect
+                                        : null,
                                     icon: const Icon(Icons.check_rounded,
                                         size: 32),
                                     label: const Text(
@@ -371,7 +430,18 @@ class _GameScreenState extends State<GameScreen> {
                                 child: SizedBox(
                                   height: 74,
                                   child: OutlinedButton.icon(
-                                    onPressed: _onSkip,
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor:
+                                          Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? const Color(0xFFFCA5A5)
+                                              : AppTheme.dangerDeep,
+                                      side: const BorderSide(
+                                          color: AppTheme.danger, width: 1.8),
+                                    ),
+                                    onPressed: _phase == _Phase.playing
+                                        ? _onSkip
+                                        : null,
                                     icon: const Icon(Icons.close_rounded,
                                         size: 30),
                                     label: const Text(
@@ -393,7 +463,8 @@ class _GameScreenState extends State<GameScreen> {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
-                                ?.copyWith(color: AppTheme.goldLight),
+                                ?.copyWith(
+                                    color: AppTheme.accent(context)),
                           ),
                           const SizedBox(height: 4),
                           const Text(
@@ -409,7 +480,24 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                   ),
+                  if (_flashColor != null)
+                    IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: _flashColor!.withValues(alpha: 0.22),
+                          border: Border.all(
+                              color: _flashColor!.withValues(alpha: 0.65),
+                              width: 4),
+                        ),
+                      ),
+                    ),
+                  if (_showConfetti && _phase == _Phase.playing)
+                    ConfettiBurst(
+                        key: ValueKey<int>(_confettiSeed),
+                        seed: _confettiSeed),
+                  if (_phase == _Phase.ready) _buildReadyOverlay(),
                   if (_phase == _Phase.countdown) _buildCountdownOverlay(),
+                  if (_phase == _Phase.paused) _buildPausedOverlay(),
                   if (_phase == _Phase.roundEnd) _buildRoundEndOverlay(),
                 ],
               ),
@@ -449,10 +537,147 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  /// شاشة التنبيه قبل كل جولة: من اللاعب التالي، وزر موافقة.
+  /// العدّ التنازلي لا يبدأ إلا بعد ضغط «جاهز، ابدأ».
+  Widget _buildReadyOverlay() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.center,
+          radius: 1.15,
+          colors: [
+            const Color(0xFF14204A).withValues(alpha: 0.88),
+            Colors.black.withValues(alpha: 0.90),
+          ],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: GlassCard(
+          width: double.infinity,
+          gold: true,
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.campaign_outlined,
+                  size: 52, color: AppTheme.accent(context)),
+              const SizedBox(height: 12),
+              Text(
+                'الجولة $_round من ${widget.settings.rounds}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'الدور على اللاعب',
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _guesser?.name ?? '',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      color: AppTheme.accent(context),
+                    ),
+              ),
+              if (_guesserTeamName.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Chip(label: Text(_guesserTeamName)),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                'مرّر الهاتف له، يضعه على جبهته\nوالشاشة باتجاه الفريق',
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.copyWith(height: 1.6),
+              ),
+              const SizedBox(height: 26),
+              SizedBox(
+                width: double.infinity,
+                height: 64,
+                child: ElevatedButton.icon(
+                  onPressed: _onReadyPressed,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 30),
+                  label: const Text('جاهز، ابدأ',
+                      style: TextStyle(fontSize: 22)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// غطاء الإيقاف المؤقت: المؤقت واقف حتى ضغط «استئناف».
+  Widget _buildPausedOverlay() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.center,
+          radius: 1.15,
+          colors: [
+            const Color(0xFF14204A).withValues(alpha: 0.88),
+            Colors.black.withValues(alpha: 0.90),
+          ],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: GlassCard(
+          width: double.infinity,
+          gold: true,
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.pause_circle_outline,
+                  size: 56, color: AppTheme.accent(context)),
+              const SizedBox(height: 12),
+              Text(
+                'إيقاف مؤقت',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'المتبقي: $_remaining ثانية',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: ElevatedButton.icon(
+                  onPressed: _resumeRound,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                  label:
+                      const Text('استئناف', style: TextStyle(fontSize: 20)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// غطاء العدّ التنازلي قبل كل جولة.
   Widget _buildCountdownOverlay() {
     return Container(
-      color: Colors.black.withValues(alpha: 0.82),
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.center,
+          radius: 1.15,
+          colors: [
+            const Color(0xFF14204A).withValues(alpha: 0.88),
+            Colors.black.withValues(alpha: 0.90),
+          ],
+        ),
+      ),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -490,7 +715,16 @@ class _GameScreenState extends State<GameScreen> {
   Widget _buildRoundEndOverlay() {
     final isLast = _round >= widget.settings.rounds;
     return Container(
-      color: Colors.black.withValues(alpha: 0.82),
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.center,
+          radius: 1.15,
+          colors: [
+            const Color(0xFF14204A).withValues(alpha: 0.88),
+            Colors.black.withValues(alpha: 0.90),
+          ],
+        ),
+      ),
       alignment: Alignment.center,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -501,8 +735,8 @@ class _GameScreenState extends State<GameScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.flag_outlined,
-                  size: 52, color: AppTheme.goldLight),
+              Icon(Icons.flag_outlined,
+                  size: 52, color: AppTheme.accent(context)),
               const SizedBox(height: 10),
               Text(
                 'انتهت الجولة $_round!',
@@ -555,7 +789,9 @@ class _RoundStat extends StatelessWidget {
           value,
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
                 fontSize: 36,
-                color: ok ? AppTheme.goldLight : Colors.white70,
+                color: ok
+                    ? AppTheme.accent(context)
+                    : AppTheme.muted(context),
               ),
         ),
         Text(label, style: Theme.of(context).textTheme.bodyMedium),

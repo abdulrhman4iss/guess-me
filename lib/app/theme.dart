@@ -5,37 +5,69 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  // الألوان الأساسية
-  static const Color gold = Color(0xFFD9A441);
-  static const Color goldLight = Color(0xFFF2C14E);
-  static const Color orange = Color(0xFFF97316);
-  static const Color orangeSoft = Color(0xFFFF8A3D);
+  // الألوان الأساسية: ذهبي وبرتقالي نابضان
+  static const Color gold = Color(0xFFE8B33C);
+  static const Color goldLight = Color(0xFFFFD166);
+  static const Color goldDeep = Color(0xFF9A6B12);
+  static const Color orange = Color(0xFFFF7A1A);
+  static const Color orangeSoft = Color(0xFFFF9A3D);
 
-  // الداكن
-  static const Color ink = Color(0xFF0B0B0D);
-  static const Color coal = Color(0xFF17171C);
-  static const Color cardDark = Color(0xFF1F1F26);
-  static const Color lineDark = Color(0x33FFFFFF);
+  // ألوان الإجابة
+  static const Color success = Color(0xFF22C55E);
+  static const Color successDeep = Color(0xFF15803D);
+  static const Color danger = Color(0xFFEF4444);
+  static const Color dangerDeep = Color(0xFFB91C1C);
 
-  // الفاتح
-  static const Color paper = Color(0xFFF7F5F0);
+  // الداكن: كحلي عميق يقترب من الأسود
+  static const Color ink = Color(0xFF05070F);
+  static const Color coal = Color(0xFF0D1326);
+  static const Color cardDark = Color(0xFF151D38);
+  static const Color lineDark = Color(0x40FFFFFF);
+
+  // الفاتح: أبيض نظيف دافئ
+  static const Color paper = Color(0xFFFFFBF2);
   static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color lineLight = Color(0x1F000000);
+  static const Color lineLight = Color(0x24000000);
+
+  /// لون التمييز للنصوص والأيقونات: ذهبي فاتح على الداكن،
+  /// وذهبي غامق قوي التباين على الفاتح.
+  static Color accent(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? goldLight
+          : goldDeep;
+
+  /// لون نص ثانوي واضح في الوضعين.
+  static Color muted(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? Colors.white70
+          : Colors.black54;
 
   static const double radius = 22.0;
 
   /// تدرّج خلفية الوضع الداكن.
   static const LinearGradient darkBackground = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF141419), ink, Color(0xFF1C1608)],
+    begin: Alignment.topRight,
+    end: Alignment.bottomLeft,
+    colors: [
+      Color(0xFF16235C),
+      Color(0xFF0A1024),
+      ink,
+      Color(0xFF2A1A05),
+    ],
+    stops: [0.0, 0.38, 0.72, 1.0],
   );
 
   /// تدرّج خلفية الوضع الفاتح.
   static const LinearGradient lightBackground = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFFFFFF), paper, Color(0xFFF3EAD3)],
+    begin: Alignment.topRight,
+    end: Alignment.bottomLeft,
+    colors: [
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF6E0),
+      paper,
+      Color(0xFFFFE3AE),
+    ],
+    stops: [0.0, 0.38, 0.72, 1.0],
   );
 
   /// زخرفة زجاجية حسب سطوع الثيم الحالي.
@@ -43,8 +75,8 @@ class AppTheme {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
       color: dark
-          ? Colors.white.withValues(alpha: 0.07)
-          : Colors.white.withValues(alpha: 0.75),
+          ? Colors.white.withValues(alpha: 0.10)
+          : Colors.white.withValues(alpha: 0.85),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: dark ? lineDark : lineLight),
       boxShadow: [
@@ -62,9 +94,10 @@ class AppTheme {
       {double radius = radius}) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
-      color: gold.withValues(alpha: dark ? 0.14 : 0.12),
+      color: gold.withValues(alpha: dark ? 0.18 : 0.16),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: gold.withValues(alpha: 0.45)),
+      border: Border.all(
+          color: (dark ? goldLight : goldDeep).withValues(alpha: 0.55)),
       boxShadow: [
         BoxShadow(
           color: gold.withValues(alpha: 0.12),
@@ -120,8 +153,11 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: gold,
+          backgroundColor: gold.withValues(alpha: 0.92),
           foregroundColor: ink,
+          side: BorderSide(
+              color: goldLight.withValues(alpha: 0.85), width: 1.2),
+          shadowColor: gold.withValues(alpha: 0.55),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
@@ -134,10 +170,12 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
+          backgroundColor: Colors.white.withValues(alpha: 0.09),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          side: const BorderSide(color: lineDark, width: 1.5),
+          side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.42), width: 1.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -150,15 +188,16 @@ class AppTheme {
               const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
-      chipTheme: const ChipThemeData(
-        backgroundColor: cardDark,
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white.withValues(alpha: 0.10),
         selectedColor: gold,
         secondarySelectedColor: gold,
-        labelStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        labelStyle:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         secondaryLabelStyle:
-            TextStyle(color: ink, fontWeight: FontWeight.w700),
-        side: BorderSide(color: lineDark),
-        shape: StadiumBorder(),
+            const TextStyle(color: ink, fontWeight: FontWeight.w800),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+        shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -190,6 +229,13 @@ class AppTheme {
               : Colors.white24,
         ),
       ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: cardDark,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+        contentTextStyle: TextStyle(fontSize: 15, color: Colors.white70),
+      ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: cardDark,
         contentTextStyle: TextStyle(color: Colors.white, fontSize: 15),
@@ -200,7 +246,7 @@ class AppTheme {
 
   static ThemeData get lightTheme {
     const scheme = ColorScheme.light(
-      primary: Color(0xFF8A6A1F),
+      primary: goldDeep,
       onPrimary: Colors.white,
       secondary: orange,
       onSecondary: Colors.white,
@@ -243,8 +289,10 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: ink,
+          backgroundColor: const Color(0xFFC98F1B),
           foregroundColor: Colors.white,
+          side: const BorderSide(color: Color(0xFFFFE1A3), width: 1.2),
+          shadowColor: gold.withValues(alpha: 0.65),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
@@ -257,10 +305,11 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
+          backgroundColor: Colors.white.withValues(alpha: 0.68),
           minimumSize: const Size.fromHeight(58),
           textStyle:
               const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          side: const BorderSide(color: lineLight, width: 1.5),
+          side: const BorderSide(color: Color(0x59B57E14), width: 1.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -268,24 +317,25 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: const Color(0xFF8A6A1F),
+          foregroundColor: goldDeep,
           textStyle:
               const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
-      chipTheme: const ChipThemeData(
-        backgroundColor: cardLight,
-        selectedColor: ink,
-        secondarySelectedColor: ink,
-        labelStyle: TextStyle(color: ink, fontWeight: FontWeight.w600),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white.withValues(alpha: 0.72),
+        selectedColor: gold,
+        secondarySelectedColor: gold,
+        labelStyle:
+            const TextStyle(color: ink, fontWeight: FontWeight.w600),
         secondaryLabelStyle:
-            TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-        side: BorderSide(color: lineLight),
-        shape: StadiumBorder(),
+            const TextStyle(color: ink, fontWeight: FontWeight.w800),
+        side: const BorderSide(color: Color(0x40B57E14)),
+        shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Colors.white.withValues(alpha: 0.72),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: lineLight),
@@ -309,9 +359,16 @@ class AppTheme {
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? ink
+              ? gold
               : Colors.black12,
         ),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.w800, color: ink),
+        contentTextStyle: TextStyle(fontSize: 15, color: Colors.black87),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: ink,

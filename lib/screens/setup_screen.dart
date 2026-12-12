@@ -6,6 +6,7 @@ import '../models/game_settings.dart';
 import '../models/player.dart';
 import '../services/settings_service.dart';
 import '../widgets/glass.dart';
+import '../widgets/issa_logo.dart';
 import 'game_screen.dart';
 
 /// أوضاع اللعب: القيم المخزّنة في [GameSettings.mode].
@@ -34,6 +35,8 @@ class _SetupScreenState extends State<SetupScreen> {
   ];
 
   bool _teamMode = false;
+  bool _sounds = true;
+  bool _vibration = true;
   String _mode = GameModes.talk;
   int _roundSeconds = 60;
   int _rounds = 5;
@@ -56,6 +59,8 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     setState(() {
       _teamMode = saved.teamMode;
+      _sounds = saved.sounds;
+      _vibration = saved.vibration;
       _mode = kModeLabels.containsKey(saved.mode) ? saved.mode : GameModes.talk;
       _roundSeconds = [30, 60, 90, 120].contains(saved.roundSeconds)
           ? saved.roundSeconds
@@ -154,16 +159,14 @@ class _SetupScreenState extends State<SetupScreen> {
       ));
     }
 
-    // الاحتفاظ بقيم الأصوات/الاهتزاز المحفوظة سابقًا، وحفظ كل شيء.
-    final saved = await _settingsService.loadSettings();
     final settings = GameSettings(
       roundSeconds: _roundSeconds,
       rounds: _rounds,
       mode: _mode,
       teamMode: _teamMode,
       categories: Set<String>.of(_selectedCategories),
-      sounds: saved.sounds,
-      vibration: saved.vibration,
+      sounds: _sounds,
+      vibration: _vibration,
     );
     await _settingsService.saveSettings(settings);
     await _settingsService.savePlayerNames(names);
@@ -183,7 +186,18 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('إعداد اللعبة')),
+      appBar: AppBar(
+        title: const Text('إعداد اللعبة'),
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 14),
+            child: CircularIssaLogo(
+              isDark: Theme.of(context).brightness == Brightness.dark,
+              size: 40,
+            ),
+          ),
+        ],
+      ),
       body: GlassBackground(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -260,6 +274,36 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  const _SectionTitle(
+                      icon: Icons.volume_up_outlined,
+                      title: 'الصوت والاهتزاز'),
+                  _GlassSection(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          secondary: const Icon(Icons.music_note_outlined),
+                          title: const Text('الصوت'),
+                          subtitle: const Text(
+                              'نغمة عند الصح وطنين عند التخطي — ألغِها إن لم تعجبك'),
+                          value: _sounds,
+                          onChanged: (value) =>
+                              setState(() => _sounds = value),
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          secondary: const Icon(Icons.vibration),
+                          title: const Text('الاهتزاز'),
+                          subtitle:
+                              const Text('اهتزاز عند الصح والتخطي'),
+                          value: _vibration,
+                          onChanged: (value) =>
+                              setState(() => _vibration = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   SwitchListTile(
                     title: const Text('وضع الفريقين'),
                     subtitle: const Text('فريق أ ضد فريق ب'),
@@ -322,7 +366,7 @@ class _SetupScreenState extends State<SetupScreen> {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleLarge
-                                ?.copyWith(color: AppTheme.goldLight),
+                                ?.copyWith(color: AppTheme.accent(context)),
                           ),
                         ),
                         IconButton(
@@ -415,7 +459,7 @@ class _SectionTitle extends StatelessWidget {
         children: [
           const Icon(Icons.circle, size: 8, color: AppTheme.gold),
           const SizedBox(width: 8),
-          Icon(icon, size: 20, color: AppTheme.goldLight),
+          Icon(icon, size: 20, color: AppTheme.accent(context)),
           const SizedBox(width: 6),
           Text(title, style: Theme.of(context).textTheme.titleLarge),
         ],

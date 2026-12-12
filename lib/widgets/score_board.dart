@@ -134,7 +134,7 @@ class _PlayerChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.person, size: 18, color: AppTheme.goldLight),
+          Icon(Icons.person, size: 18, color: AppTheme.accent(context)),
           const SizedBox(width: 6),
           Text(
             player.name,
@@ -151,7 +151,7 @@ class _PlayerChip extends StatelessWidget {
             child: Text(
               '$score',
               style: const TextStyle(
-                color: AppTheme.goldLight,
+                color: AppTheme.accent(context),
                 fontWeight: FontWeight.w800,
               ),
             ),

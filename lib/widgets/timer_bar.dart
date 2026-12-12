@@ -41,7 +41,7 @@ class TimerBar extends StatelessWidget {
             Icon(
               Icons.timer_outlined,
               size: 20,
-              color: low ? Colors.redAccent : AppTheme.goldLight,
+              color: low ? Colors.redAccent : AppTheme.accent(context),
             ),
             const SizedBox(width: 6),
             Text(

@@ -6,6 +6,7 @@ import '../models/player.dart';
 import '../models/round_result.dart';
 import '../services/game_service.dart';
 import '../widgets/glass.dart';
+import '../widgets/issa_logo.dart';
 import 'game_screen.dart';
 
 /// شاشة النتائج: نتائج كل جولة، ترتيب اللاعبين/الفريقين،
@@ -62,6 +63,15 @@ class ResultsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('النتائج'),
         automaticallyImplyLeading: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 14),
+            child: CircularIssaLogo(
+              isDark: Theme.of(context).brightness == Brightness.dark,
+              size: 40,
+            ),
+          ),
+        ],
       ),
       body: GlassBackground(
         child: ListView(
@@ -84,7 +94,7 @@ class ResultsScreen extends StatelessWidget {
                     const Icon(
                       Icons.emoji_events,
                       size: 64,
-                      color: AppTheme.goldLight,
+                      color: AppTheme.accent(context),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -93,7 +103,7 @@ class ResultsScreen extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .headlineMedium
-                          ?.copyWith(color: AppTheme.goldLight),
+                          ?.copyWith(color: AppTheme.accent(context)),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -253,7 +263,7 @@ class _RankRow extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppTheme.goldLight,
+                  color: AppTheme.accent(context),
                   fontWeight: FontWeight.w800,
                 ),
           ),
@@ -295,7 +305,7 @@ class _RoundRow extends StatelessWidget {
             child: Text(
               '$roundNumber',
               style: const TextStyle(
-                color: AppTheme.goldLight,
+                color: AppTheme.accent(context),
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -320,7 +330,7 @@ class _RoundRow extends StatelessWidget {
           Text(
             '$points نقطة',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppTheme.goldLight,
+                  color: AppTheme.accent(context),
                   fontWeight: FontWeight.w800,
                 ),
           ),

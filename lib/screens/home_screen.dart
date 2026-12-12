@@ -25,17 +25,27 @@ class HomeScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.topLeft,
-                child: IconButton(
-                  tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
-                  onPressed: onToggleTheme,
-                  icon: Icon(
-                    isDark
-                        ? Icons.light_mode_outlined
-                        : Icons.dark_mode_outlined,
-                    color: AppTheme.goldLight,
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // الشعار الدائري في الأعلى، بارز فوق العنوان.
+                    CircularIssaLogo(isDark: isDark, size: 92),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
+                        onPressed: onToggleTheme,
+                        icon: Icon(
+                          isDark
+                              ? Icons.light_mode_outlined
+                              : Icons.dark_mode_outlined,
+                          color: AppTheme.accent(context),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -60,7 +70,7 @@ class HomeScreen extends StatelessWidget {
                         style: Theme.of(context)
                             .textTheme
                             .displayLarge
-                            ?.copyWith(color: AppTheme.goldLight),
+                            ?.copyWith(color: AppTheme.accent(context)),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -102,8 +112,6 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IssaLogo(isDark: isDark, height: 34),
-                    const SizedBox(height: 4),
                     const Text(
                       '© issa',
                       style: TextStyle(
@@ -153,7 +161,7 @@ class HomeScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SwitchListTile(
-                      title: const Text('الأصوات'),
+                      title: const Text('الصوت'),
                       subtitle:
                           const Text('تنبيهات صوتية للعدّاد والإجابات'),
                       value: settings.sounds,

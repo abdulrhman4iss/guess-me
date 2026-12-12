@@ -56,7 +56,7 @@ class CharacterCard extends StatelessWidget {
             character.name,
             textAlign: TextAlign.center,
             style: textTheme.displayMedium?.copyWith(
-              color: AppTheme.goldLight,
+              color: AppTheme.accent(context),
               height: 1.15,
             ),
           ),
@@ -134,7 +134,7 @@ class _HintRow extends StatelessWidget {
               revealed ? icon : Icons.lock_outline,
               size: 20,
               color: revealed
-                  ? AppTheme.goldLight
+                  ? AppTheme.accent(context)
                   : (dark ? Colors.white38 : Colors.black38),
             ),
           ),

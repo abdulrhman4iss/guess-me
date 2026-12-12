@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../app/theme.dart';
+
 /// شعار issa الأسود/الأبيض مدمج داخل الكود (بدون ملف خارجي).
 /// في الوضع الداكن تظهر النسخة البيضاء، وفي الفاتح النسخة السوداء.
 class IssaLogo extends StatelessWidget {
@@ -17,6 +19,57 @@ class IssaLogo extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// شعار issa داخل إطار دائري زجاجي بحلقة ذهبية (شارة دائرية).
+/// ينعكس مع الثيم: أبيض على الداكن وأسود على الفاتح.
+class CircularIssaLogo extends StatelessWidget {
+  const CircularIssaLogo({super.key, this.isDark = true, this.size = 92});
+
+  final bool isDark;
+
+  /// قطر الدائرة بالكامل.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.16),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  Colors.white.withValues(alpha: 0.16),
+                  Colors.white.withValues(alpha: 0.04),
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.95),
+                  AppTheme.gold.withValues(alpha: 0.18),
+                ],
+        ),
+        border: Border.all(
+          color: (isDark ? AppTheme.goldLight : AppTheme.goldDeep)
+              .withValues(alpha: 0.85),
+          width: size >= 60 ? 2.2 : 1.6,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.gold.withValues(alpha: isDark ? 0.35 : 0.30),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Center(
+        child: IssaLogo(isDark: isDark, height: size * 0.42),
+      ),
     );
   }
 }
